@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DEFUU | Connecting People</title>
+<meta name="description" content="DEFUU - Jobs, Hookups, Second-hand, Property" />
+<style>
+  /* -------------------------
+     Variables & Base
+     ------------------------- */
+  :root{
+    --primary:#001f4d;
+    --accent:#ffd14d;
+    --bg:#ffffff;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --text:#111827;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+    --fade: 300ms;
+  }
+  body.dark{
+    --primary:#0d1b2a;
+    --accent:#ffd14d;
+    --bg:#0b0f14;
+    --card:#0f1720;
+    --muted:#cbd5e1;
+    --glass: rgba(10,12,18,0.4);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.4;
+    transition:background 400ms, color 400ms;
+  }
+  a{color:inherit}
+  img{max-width:100%;display:block}
+
+  /* -------------------------
+     Header / Nav
+     ------------------------- */
+  header{position:sticky;top:0;z-index:110;background:linear-gradient(180deg, var(--primary), rgba(0,0,0,0.06));color:#fff;backdrop-filter: blur(6px);}
+  .navbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:12px;}
+  .logo{font-weight:800;font-size:1.25rem;letter-spacing:1px}
+  .nav-actions{display:flex;align-items:center;gap:12px}
+  .nav-links{display:flex;gap:14px;list-style:none;margin:0;padding:0;align-items:center}
+  .nav-links a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;opacity:.95}
+  .nav-links a:hover{background:rgba(255,255,255,0.06);color:var(--accent)}
+  .hamburger{display:none;width:38px;height:36px;border-radius:8px;background:transparent;border:none;color:#fff;cursor:pointer}
+  .toggle-theme{background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;padding:6px}
+
+  @media(max-width:900px){
+    .nav-links{position:fixed;right:14px;top:62px;background:var(--primary);flex-direction:column;padding:10px;border-radius:8px;max-height:0;overflow:hidden;transition:max-height 300ms ease;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .nav-links.open{max-height:420px}
+    .hamburger{display:block}
+  }
+
+  /* -------------------------
+     Hero with canvas particles and typing
+     ------------------------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    padding:80px 18px 64px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:linear-gradient(180deg,var(--light, #f7f9ff), rgba(255,255,255,0));
+  }
+  #heroCanvas{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .hero-inner{position:relative;z-index:1;max-width:980px}
+  .hero h1{margin:0;font-size:2.6rem;color:var(--primary);letter-spacing:.6px}
+  .hero .subtitle{margin-top:12px;font-size:1.05rem;color:var(--muted)}
+  .hero .cta{margin-top:22px;display:inline-block;background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;}
+  .typing{font-weight:700;color:var(--muted);margin-top:10px;min-height:26px}
+
+  /* -------------------------
+     Sections
+     ------------------------- */
+  .container{max-width:1180px;margin:0 auto;padding:40px 18px}
+  .section{padding:30px 0}
+  .section-header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+  .section-header h2{margin:0}
+  .search-box{padding:8px 10px;border-radius:8px;border:1px solid #e6e7ee;min-width:220px}
+  .controls{display:flex;gap:10px;align-items:center}
+
+  /* cards grid */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    overflow:hidden;
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow:0 6px 18px rgba(11,15,30,0.04);
+    transition:transform 280ms ease, box-shadow 280ms ease;
+    display:flex;flex-direction:column;cursor:grab;
+  }
+  .card:active{cursor:grabbing}
+  .card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(11,15,30,0.08)}
+  .card img{width:100%;height:140px;object-fit:cover;transition:transform 500ms}
+  .card:hover img{transform:scale(1.08)}
+  .card p{padding:12px;font-weight:700;color:var(--primary);margin:0;text-align:center}
+
+  /* drag placeholder */
+  .placeholder{border:2px dashed rgba(0,0,0,0.12);min-height:140px;border-radius:12px}
+
+  /* -------------------------
+     Forms
+     ------------------------- */
+  form input[type="file"]{padding:8px}
+  .hookup-preview{margin-top:10px;display:flex;gap:12px;align-items:center}
+  .hookup-preview img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+
+  /* -------------------------
+     Chatbot
+     ------------------------- */
+  .chatbot-toggle{
+    position:fixed;right:20px;bottom:90px;width:64px;height:64px;border-radius:999px;background:var(--primary);color:#fff;border:none;font-size:24px;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,.15);cursor:pointer;
+  }
+  .chatbot-window{
+    position:fixed;right:20px;bottom:170px;width:320px;height:420px;background:var(--card);border-radius:12px;border:1px solid rgba(0,0,0,0.06);display:none;flex-direction:column;z-index:200;overflow:hidden;
+    box-shadow:0 18px 50px rgba(2,6,23,0.2);
+  }
+  .chat-header{background:var(--primary);color:#fff;padding:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .chat-messages{flex:1;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+  .chat-input-area{display:flex;border-top:1px solid rgba(0,0,0,0.06)}
+  .chat-input{flex:1;border:none;padding:10px;background:transparent}
+  .send-btn{background:var(--primary);color:#fff;padding:8px 12px;border:none;cursor:pointer}
+
+  .chat-bubble{max-width:78%;padding:8px 10px;border-radius:10px}
+  .user-msg{align-self:flex-end;background:#25D366;color:#fff}
+  .bot-msg{align-self:flex-start;background:#f1f3f5;color:#111}
+
+  /* -------------------------
+     Modals
+     ------------------------- */
+  .modal{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center;
+  }
+  .modal.show{display:flex}
+  .modal .modal-content{
+    background:var(--card);padding:18px;border-radius:12px;max-width:420px;width:92%;text-align:center;box-shadow:0 20px 60px rgba(2,6,23,0.35);transform:translateY(12px);opacity:0;transition:transform 260ms, opacity 260ms;
+  }
+  .modal.show .modal-content{transform:translateY(0);opacity:1}
+  .modal-content p{margin:0;color:var(--muted);font-weight:600}
+  .modal-content .close-btn{margin-top:12px;background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:10px;cursor:pointer}
+
+  /* -------------------------
+     Back to top & misc
+     ------------------------- */
+  #toTop{position:fixed;left:20px;bottom:20px;background:var(--primary);color:#fff;border:none;padding:12px;border-radius:999px;display:none;cursor:pointer;z-index:220}
+  #toTop.show{display:block}
+
+  /* Small screens */
+  @media(max-width:600px){
+    .hero h1{font-size:1.9rem}
+    .card img{height:120px}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="logo">DEFUU</div>
+    <div class="nav-actions">
+      <ul class="nav-links" id="navLinks" aria-hidden="false">
+        <li><a href="#jobs">Jobs</a></li>
+        <li><a href="#hookups">Hookups</a></li>
+        <li><a href="#secondhand">Second Hand</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#" id="careersBtn">Careers</a></li>
+        <li><a href="#" id="aboutBtn">About</a></li> <!-- about last -->
+      </ul>
+
+      <button class="toggle-theme" id="themeToggle" title="Toggle dark/light">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="2" y="0" rx="1" fill="white"/><rect width="22" height="2" y="6" rx="1" fill="white"/><rect width="22" height="2" y="12" rx="1" fill="white"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <h1>Welcome to DEFUU</h1>
+    <div class="typing" id="typingText" aria-live="polite"></div>
+    <p class="subtitle">Jobs • Hookups • Second-Hand Deals • Property/Shamba Deals</p>
+    <a class="cta" href="#jobs">Get Started</a>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- JOBS -->
+  <section id="jobs" class="section" data-anim="left">
+    <div class="section-header">
+      <h2>Jobs Connection</h2>
+      <div class="controls">
+        <input id="jobSearch" class="search-box" placeholder="Search jobs..." aria-label="Search jobs" />
+        <select id="jobSort" class="search-box" aria-label="Sort jobs">
+          <option value="default">Sort</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+      </div>
+    </div>
+    <p>Find jobs with DEFUU’s reliable connection platform.</p>
+    <div class="cards" id="jobCards" aria-live="polite">
+      <div class="card" draggable="true" data-title="Househelps"><img loading="lazy" src="https://cdn.pixabay.com/photo/2017/09/29/15/38/cleanliness-2799459_1280.jpg" alt="Househelps"><p>Househelps</p></div>
+      <div class="card" draggable="true" data-title="Mama Fua"><img loading="lazy" src="https://cdn.pixabay.com/photo/2021/06/04/17/10/broom-6310388_1280.jpg" alt="Mama Fua"><p>Mama Fua</p></div>
+      <div class="card" draggable="true" data-title="Waitress"><img loading="lazy" src="https://cdn.pixabay.com/photo/2017/04/05/13/13/coffee-2204966_1280.jpg" alt="Waitress"><p>Waitress</p></div>
+      <div class="card" draggable="true" data-title="Security Guards"><img loading="lazy" src="https://cdn.pixabay.com/photo/2015/07/31/15/01/security-869216_1280.jpg" alt="Security Guards"><p>Security Guards</p></div>
+      <div class="card" draggable="true" data-title="Bar Attendants"><img loading="lazy" src="https://cdn.pixabay.com/photo/2018/12/28/01/34/rum-3898745_1280.jpg" alt="Bar Attendants"><p>Bar Attendants</p></div>
+    </div>
+  </section>
+
+  <!-- HOOKUPS -->
+  <section id="hookups" class="section alt" data-anim="right">
+    <h2>Hookups</h2>
+    <p>Get connected with your soulmate from anywhere in the globe.</p>
+    <form id="hookupForm" onsubmit="sendToWhatsapp(event)">
+      <label>Upload Your Picture:</label>
+      <input type="file" id="userPic" accept="image/*" required aria-describedby="picHelp"/>
+      <div class="hookup-preview" id="hookupPreview" aria-hidden="true"></div>
+      <label>Your Age:</label>
+      <input type="number" id="userAge" placeholder="Enter your age" required />
+      <label>Phone Number:</label>
+      <div style="display:flex;gap:6px;">
+        <select id="countryCode"><option value="+254">+254</option><option value="+1">+1</option><option value="+44">+44</option></select>
+        <input type="tel" id="userPhone" placeholder="Phone number" required />
+      </div>
+      <button type="submit">Submit & Wait for Match</button>
+    </form>
+  </section>
+
+  <!-- SECOND HAND -->
+  <section id="secondhand" class="section" data-anim="up">
+    <div class="section-header">
+      <h2>Second-Hand Items</h2>
+      <div class="controls">
+        <input id="goodsSearch" class="search-box" placeholder="Search items..." aria-label="Search items" />
+        <select id="goodsSort" class="search-box" aria-label="Sort items">
+          <option value="default">Sort</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+      </div>
+    </div>
+    <p>Buy and sell affordable second-hand goods with ease.</p>
+    <div class="cards" id="goodsCards">
+      <div class="card" draggable="true" data-title="TVs"><img loading="lazy" src="https://images-na.ssl-images-amazon.com/images/I/81pieXC63IL.jpg" alt="TVs"><p>TVs</p></div>
+      <div class="card" draggable="true" data-title="Woofers"><img loading="lazy" src="https://cdn.pixabay.com/photo/2019/11/13/10/17/monkey-banana-4623184_1280.jpg" alt="Woofers"><p>Woofers</p></div>
+      <div class="card" draggable="true" data-title="Fridge"><img loading="lazy" src="https://kulan.co.ke/wp-content/uploads/2024/11/Vision-Plus-91L-Single-Door-Fridge.jpg" alt="Fridge"><p>Fridge</p></div>
+      <div class="card" draggable="true" data-title="Microwave"><img loading="lazy" src="https://cdn.pixabay.com/photo/2020/05/08/09/23/appliance-5144884_1280.jpg" alt="Microwave"><p>Microwave</p></div>
+      <div class="card" draggable="true" data-title="Beds"><img loading="lazy" src="https://mlzk4igdxhvb.i.optimole.com/w:1000/h:1000/q:mauto/f:best/https://pascalbeds.co.uk/oaxethyh/2021/12/The-Royal-Wing-Luxury-Bed.png" alt="Beds"><p>Beds</p></div>
+      <div class="card" draggable="true" data-title="Computers"><img loading="lazy" src="https://le.co.ke/wp-content/uploads/2022/04/Dell-OptiPlex-3060-Desktop-Computer-Core-i3-4GB-RAM-1TB-HDD-scaled-1.jpg" alt="Computers"><p>Computers</p></div>
+      <div class="card" draggable="true" data-title="Laptops"><img loading="lazy" src="https://cdn.pixabay.com/photo/2020/10/21/18/07/laptop-5673901_1280.jpg" alt="Laptops"><p>Laptops</p></div>
+      <div class="card" draggable="true" data-title="Phones"><img loading="lazy" src="https://cdn.pixabay.com/photo/2015/01/20/12/51/mobile-605422_1280.jpg" alt="Phones"><p>Phones</p></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section alt">
+    <h2>Get in Touch</h2>
+    <a href="https://wa.me/254745558491" target="_blank" class="whatsapp-btn">💬 Chat with us on WhatsApp</a>
+  </section>
+
+</div>
+
+<!-- Chatbot -->
+<button class="chatbot-toggle" id="chatbotToggle" aria-label="Open chat">💬</button>
+<div class="chatbot-window" id="chatbotWindow" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="chat-header">
+    DEFUU Bot
+    <div>
+      <button id="chatbotMinimize" title="Minimize" aria-label="Minimize" style="background:none;border:none;color:#fff;margin-right:8px;cursor:pointer">—</button>
+      <button id="chatbotClose" title="Close chat" aria-label="Close">✖</button>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chatInput" placeholder="Type a message..." aria-label="Chat input" />
+    <button class="send-btn" id="chatSend">Send</button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="careersModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="careersTitle">
+  <div class="modal-content" role="document">
+    <h3 id="careersTitle">Careers</h3>
+    <p>🚫 DEFUU is not recruiting now. Please check back later.</p>
+    <button class="close-btn" id="closeCareers">Close</button>
+  </div>
+</div>
+
+<div id="aboutModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="aboutTitle">
+  <div class="modal-content" role="document">
+    <h3 id="aboutTitle">About DEFUU</h3>
+    <p style="margin-top:8px; color:var(--muted);">
+      Defuu is your trusted online platform for buying and selling second-hand items, finding job opportunities, and making meaningful personal connections. All in one seamless, secure experience built to simplify life and empower community.
+    </p>
+    <button class="close-btn" id="closeAbout">Close</button>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="toTop" aria-label="Back to top">⬆</button>
+
+<!-- FOOTER -->
+<footer style="margin-top:36px;background:var(--primary);color:#fff;padding:18px;text-align:center">
+  <p style="margin:0">© 2025 DEFUU | Connecting People Everywhere</p>
+</footer>
+
+<!-- -------------------------
+     SCRIPT (All functionality)
+     ------------------------- -->
+<script>
+/* -------------------------
+   Utilities
+   ------------------------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch(e){return null} };
+
+/* -------------------------
+   Theme (dark/light persisted)
+   ------------------------- */
+const themeToggle = document.getElementById('themeToggle');
+const storedTheme = localStorage.getItem('defuu-theme');
+if(storedTheme === 'dark') document.body.classList.add('dark');
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('defuu-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+});
+
+/* -------------------------
+   Hamburger
+   ------------------------- */
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.getElementById('navLinks');
+hamburger.addEventListener('click', ()=>{
+  const open = navLinks.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+/* -------------------------
+   Canvas particles for hero
+   ------------------------- */
+(function particles(){
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = innerWidth;
+  let h = canvas.height = Math.max(360, innerHeight * 0.46);
+  const count = Math.max(18, Math.floor(w/80));
+  const particles = [];
+  function rand(min,max){return Math.random()*(max-min)+min}
+  function onResize(){ w = canvas.width = innerWidth; h = canvas.height = Math.max(360, innerHeight * 0.46); }
+  addEventListener('resize', onResize);
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: rand(0,w), y: rand(0,h),
+      r: rand(0.8,2.4),
+      vx: rand(-0.25,0.25), vy: rand(-0.1,0.1),
+      hue: 220 + rand(-30,30), alpha: rand(0.14,0.6)
+    });
+  }
+  function loop(){
+    ctx.clearRect(0,0,w,h);
+    // subtle gradient
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.02)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,w,h);
+    // draw particles
+    for(const p of particles){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < -20) p.x = w+20; if(p.x > w+20) p.x = -20;
+      if(p.y < -20) p.y = h+20; if(p.y > h+20) p.y = -20;
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${p.hue},70%,60%,${p.alpha})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* -------------------------
+   Typing effect in hero
+   ------------------------- */
+(function typing(){
+  const el = document.getElementById('typingText');
+  const text = "Jobs • Hookups • Second-Hand Deals • Property/Shamba Deals";
+  const stored = load('defuu-typing-pos') || 0;
+  let i = stored;
+  function step(){
+    el.textContent = text.slice(0,i);
+    i++;
+    if(i <= text.length){
+      save('defuu-typing-pos', i);
+      setTimeout(step, 40 + Math.random()*60);
+    } else {
+      // full cycle: pause, then clear and restart
+      setTimeout(()=>{ save('defuu-typing-pos', 0); i=0; el.textContent=''; setTimeout(step,500); }, 3000);
+    }
+  }
+  step();
+})();
+
+/* -------------------------
+   Intersection animations (fade-in from direction)
+   ------------------------- */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.18});
+document.querySelectorAll('.section').forEach(s=>io.observe(s));
+
+/* -------------------------
+   Search + Sort + Filter for cards
+   ------------------------- */
+function setupSearchAndSort(searchId, cardsContainerId, sortId){
+  const search = document.getElementById(searchId);
+  const container = document.getElementById(cardsContainerId);
+  const sort = document.getElementById(sortId);
+  function filter(){
+    const q = search.value.trim().toLowerCase();
+    const cards = Array.from(container.children);
+    cards.forEach(card=>{
+      const title = card.dataset.title || card.textContent || '';
+      card.style.display = title.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+  function sortCards(mode){
+    const cards = Array.from(container.children).filter(n=>n.classList.contains('card'));
+    const parent = container;
+    const sorted = cards.sort((a,b)=>{
+      const A = (a.dataset.title||'').toLowerCase();
+      const B = (b.dataset.title||'').toLowerCase();
+      if(mode==='az') return A.localeCompare(B);
+      if(mode==='za') return B.localeCompare(A);
+      return 0;
+    });
+    sorted.forEach(c=>parent.appendChild(c));
+    saveOrder(cardsContainerId);
+  }
+  search.addEventListener('input', () => { filter(); });
+  sort.addEventListener('change', ()=> sortCards(sort.value));
+}
+setupSearchAndSort('jobSearch','jobCards','jobSort');
+setupSearchAndSort('goodsSearch','goodsCards','goodsSort');
+
+/* -------------------------
+   Drag & Drop reorder for cards (persist)
+   ------------------------- */
+function enableDragReorder(containerId){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  let dragEl = null, placeholder = null;
+  function createPlaceholder(){ const p = document.createElement('div'); p.className = 'placeholder'; return p; }
+
+  container.addEventListener('dragstart', (e)=>{
+    dragEl = e.target.closest('.card');
+    if(!dragEl) return;
+    e.dataTransfer.setData('text/plain','dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    placeholder = createPlaceholder();
+    dragEl.style.opacity = '0.5';
+    setTimeout(()=>dragEl.classList.add('dragging'), 10);
+  });
+  container.addEventListener('dragend', ()=>{
+    if(dragEl){
+      dragEl.style.opacity = ''; dragEl.classList.remove('dragging');
+      if(placeholder && placeholder.parentNode) placeholder.parentNode.replaceChild(dragEl, placeholder);
+      dragEl = null;
+      placeholder = null;
+      saveOrder(containerId);
+    }
+  });
+  container.addEventListener('dragover', (e)=>{
+    e.preventDefault();
+    const after = getDragAfterElement(container, e.clientY);
+    if(!placeholder) placeholder = createPlaceholder();
+    if(after == null) container.appendChild(placeholder);
+    else container.insertBefore(placeholder, after);
+  });
+  function getDragAfterElement(container, y){
+    const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+    return draggableElements.reduce((closest, child)=>{
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height/2;
+      if(offset < 0 && offset > closest.offset) return {offset, element: child};
+      return closest;
+    }, {offset: Number.NEGATIVE_INFINITY}).element;
+  }
+
+  // load order if exists
+  function applySavedOrder(){
+    const key = 'order-'+containerId;
+    const order = load(key);
+    if(!order) return;
+    const idToCard = {};
+    container.querySelectorAll('.card').forEach(c=> idToCard[c.dataset.title||c.textContent.trim()] = c);
+    order.forEach(name => {
+      const c = idToCard[name];
+      if(c) container.appendChild(c);
+    });
+  }
+  function saveOrder(id){
+    const arr = Array.from(document.getElementById(id).querySelectorAll('.card')).map(c=> c.dataset.title || c.textContent.trim());
+    save('order-'+id, arr);
+  }
+  applySavedOrder();
+}
+enableDragReorder('jobCards');
+enableDragReorder('goodsCards');
+
+/* -------------------------
+   Hookup image preview + validation
+   ------------------------- */
+const userPic = document.getElementById('userPic');
+const hookupPreview = document.getElementById('hookupPreview');
+userPic.addEventListener('change', (e)=>{
+  hookupPreview.innerHTML = '';
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')) { alert('Please upload an image'); userPic.value=''; return; }
+  const img = document.createElement('img');
+  img.src = URL.createObjectURL(file);
+  img.alt = 'Preview';
+  hookupPreview.appendChild(img);
+  hookupPreview.setAttribute('aria-hidden','false');
+});
+
+/* -------------------------
+   WhatsApp sending for Hookup (pre-fill)
+   ------------------------- */
+function sendToWhatsapp(e){
+  e.preventDefault();
+  const age = Number(document.getElementById('userAge').value || 0);
+  const code = document.getElementById('countryCode').value;
+  const phone = document.getElementById('userPhone').value.trim();
+  if(age < 18){ alert('You are Under Age'); return; }
+  if(!phone){ alert('Phone required'); return; }
+  const msg = encodeURIComponent(`New Hookup Request\nAge:${age}\nPhone:${code}${phone}`);
+  // open whatsapp with message
+  window.open(`https://wa.me/254745558491?text=${msg}`,'_blank');
+}
+
+/* -------------------------
+   Chatbot: persistent localStorage, simple replies, keyboard shortcuts
+   ------------------------- */
+const chatToggle = document.getElementById('chatbotToggle');
+const chatWin = document.getElementById('chatbotWindow');
+const chatClose = document.getElementById('chatbotClose');
+const chatMin = document.getElementById('chatbotMinimize');
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+function renderChat(){
+  chatMessages.innerHTML = '';
+  const history = load('defuu-chat') || [];
+  history.forEach(m=>{
+    const d = document.createElement('div');
+    d.className = 'chat-bubble ' + (m.role==='user' ? 'user-msg' : 'bot-msg');
+    d.textContent = m.text;
+    chatMessages.appendChild(d);
+  });
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function pushChat(role, text){
+  const history = load('defuu-chat') || [];
+  history.push({role,text,ts:Date.now()});
+  save('defuu-chat', history);
+  renderChat();
+}
+chatToggle.addEventListener('click', ()=> {
+  chatWin.style.display = 'flex';
+  chatWin.setAttribute('aria-hidden','false');
+  renderChat();
+  chatInput.focus();
+});
+chatClose.addEventListener('click', ()=> { chatWin.style.display='none'; chatWin.setAttribute('aria-hidden','true'); });
+chatMin.addEventListener('click', ()=> { chatWin.style.display = 'none'; chatWin.setAttribute('aria-hidden','true'); });
+
+chatSend.addEventListener('click', sendChatMessage);
+chatInput.addEventListener('keydown', (e)=> { if(e.key === 'Enter') sendChatMessage(); });
+
+function sendChatMessage(){
+  const text = chatInput.value.trim(); if(!text) return;
+  pushChat('user', text);
+  chatInput.value = '';
+  // simulated bot reply
+  setTimeout(()=> {
+    let reply = "Thanks! We'll get back to you.";
+    const q = text.toLowerCase();
+    if(q.includes('job')) reply = "Check the Jobs section for current openings!";
+    if(q.includes('hookup')) reply = "Use the Hookups form to submit your details.";
+    if(q.includes('second') || q.includes('sell')) reply = "Browse Second-Hand to list or find items.";
+    pushChat('bot', reply);
+  }, 700);
+}
+renderChat();
+
+/* -------------------------
+   Modal behavior: open/close, overlay click, ESC, focus trap
+   ------------------------- */
+function showModal(modalId){
+  const modal = document.getElementById(modalId);
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden','false');
+  // focus trap simple: focus close button
+  const close = modal.querySelector('.close-btn');
+  if(close) close.focus();
+}
+function hideModal(modalId){
+  const modal = document.getElementById(modalId);
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden','true');
+}
+document.getElementById('careersBtn').addEventListener('click',(e)=>{ e.preventDefault(); showModal('careersModal'); });
+document.getElementById('aboutBtn').addEventListener('click',(e)=>{ e.preventDefault(); showModal('aboutModal'); });
+document.getElementById('closeCareers').addEventListener('click', ()=> hideModal('careersModal'));
+document.getElementById('closeAbout').addEventListener('click', ()=> hideModal('aboutModal'));
+
+// overlay click closes
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click', (ev)=>{
+    if(ev.target === m) hideModal(m.id);
+  });
+});
+// ESC key closes
+document.addEventListener('keydown', (e)=> {
+  if(e.key === 'Escape') {
+    ['careersModal','aboutModal'].forEach(id => hideModal(id));
+    if(chatWin.style.display === 'flex') { chatWin.style.display='none'; chatWin.setAttribute('aria-hidden','true'); }
+  }
+});
+
+/* -------------------------
+   Back to top button
+   ------------------------- */
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', ()=> {
+  if(window.scrollY > 420) toTop.classList.add('show'); else toTop.classList.remove('show');
+});
+toTop.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+/* -------------------------
+   Keyboard shortcuts
+   ------------------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === '/') { e.preventDefault(); const s = document.getElementById('jobSearch'); if(s){s.focus(); s.select()} }
+  if(e.key.toLowerCase() === 'c') { showModal('careersModal') }
+  if(e.key.toLowerCase() === 'a') { showModal('aboutModal') }
+  if(e.key.toLowerCase() === 'm') {
+    if(chatWin.style.display === 'flex') { chatWin.style.display='none'; chatWin.setAttribute('aria-hidden','true') }
+    else { chatWin.style.display='flex'; chatWin.setAttribute('aria-hidden','false'); renderChat(); chatInput.focus(); }
+  }
+});
+
+/* -------------------------
+   Persist card orders on load (apply saved order)
+   ------------------------- */
+(function applySavedOrders(){
+  ['jobCards','goodsCards'].forEach(id=>{
+    const order = load('order-'+id);
+    if(!order) return;
+    const container = document.getElementById(id);
+    const map = {};
+    container.querySelectorAll('.card').forEach(c=> map[c.dataset.title || c.textContent.trim()] = c);
+    order.forEach(name => {
+      if(map[name]) container.appendChild(map[name]);
+    });
+  });
+})();
+
+/* -------------------------
+   Save chat when leaving
+   ------------------------- */
+window.addEventListener('beforeunload', ()=> {
+  // saved continuously already; ensure typing position saved
+});
+
+/* -------------------------
+   Fancy: small entrance for modals (already CSS)
+   ------------------------- */
+</script>
+</body>
+</html>
